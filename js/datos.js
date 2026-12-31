@@ -130,6 +130,8 @@ const Datos = (() => {
     return grupo.monitorIds.map(id => buscar(bd.usuarios, id).nombre);
   }
 
+  const ESTADOS = ['presente', 'falta', 'tarde'];
+
   function limpiar(texto, que) {
     const limpio = String(texto || '').trim().replace(/\s+/g, ' ');
     exigir(limpio, 'Falta ' + que + '.');
@@ -211,7 +213,7 @@ const Datos = (() => {
       escribir(bd);
     },
 
-    // marcas: { idDelNiño: 'presente' o 'falta' }
+    // marcas: { idDelNiño: 'presente', 'falta' o 'tarde' }
     async guardarLista(grupoId, fecha, marcas) {
       const { bd, usuario, grupo, escuela, lista, dirige } = abrirLista(grupoId, fecha);
       exigir(!lista, 'Esta lista ya está guardada.');
@@ -219,7 +221,7 @@ const Datos = (() => {
       exigir(dirige || fecha === hoy(), 'Solo puedes pasar la lista de hoy.');
       const ninos = ninosActivos(bd, grupo.id);
       exigir(ninos.length > 0, 'Este grupo no tiene niños.');
-      exigir(ninos.every(n => ['presente', 'falta'].includes(marcas[n.id])), 'Quedan niños sin marcar.');
+      exigir(ninos.every(n => ESTADOS.includes(marcas[n.id])), 'Quedan niños sin marcar.');
 
       const nueva = { id: nuevoId(bd, 'l'), grupoId, fecha, guardadaPorId: usuario.id, hora: horaActual() };
       bd.listas.push(nueva);
@@ -228,9 +230,11 @@ const Datos = (() => {
       escribir(bd);
     },
 
-    // Solo el mismo día, y solo si constaba como falta. Es definitivo.
+    // Para el niño que aparece después de guardar la lista. Solo el monitor,
+    // el mismo día y si constaba como falta. Guarda la hora a la que se marca.
     async marcarLlegaTarde(grupoId, fecha, ninoId) {
-      const { bd, lista } = abrirLista(grupoId, fecha);
+      const { bd, usuario, grupo, lista } = abrirLista(grupoId, fecha);
+      exigir(Permisos.esMonitorDelGrupo(usuario, grupo), 'Solo el monitor usa este botón. Tú puedes corregir la marca.');
       exigir(lista, 'Esta lista todavía no está guardada.');
       exigir(fecha === hoy(), 'Solo se puede marcar "Llega tarde" el mismo día.');
       const marca = bd.marcas.find(m => m.listaId === lista.id && m.ninoId === ninoId);
@@ -245,12 +249,11 @@ const Datos = (() => {
       const { bd, grupo, lista, dirige } = abrirLista(grupoId, fecha);
       exigir(dirige);
       exigir(lista, 'Esta lista todavía no está guardada.');
-      exigir(['presente', 'falta'].includes(estado), 'Esa marca no es válida.');
+      exigir(ESTADOS.includes(estado), 'Esa marca no es válida.');
       const fila = filasDeLista(bd, grupo, fecha, lista).find(f => f.ninoId === ninoId);
       exigir(fila, 'Ese niño no está en esta lista.');
-      exigir(fila.estado !== 'tarde', 'Una llegada tarde no se puede cambiar.');
       const marca = bd.marcas.find(m => m.listaId === lista.id && m.ninoId === ninoId);
-      if (marca) marca.estado = estado;
+      if (marca) Object.assign(marca, { estado, hora: null });
       else bd.marcas.push({ listaId: lista.id, ninoId, estado, hora: null });
       escribir(bd);
     },

@@ -26,9 +26,15 @@ const Permisos = {
       (usuario.rol === 'coord_monitores' && escuela.coordMonitoresId === usuario.id);
   },
 
-  // Ver la lista de un grupo, pasarla y marcar "Llega tarde".
+  // Ver la lista de un grupo y pasarla.
   usarLista(usuario, grupo, escuela) {
     return this.dirigirEscuela(usuario, escuela) ||
-      (usuario.rol === 'monitor' && grupo.monitorIds.includes(usuario.id));
+      this.esMonitorDelGrupo(usuario, grupo);
+  },
+
+  // Botón "Llega tarde" de una lista ya guardada: solo sus monitores.
+  // Coordinadores y administrador cambian ese estado al corregir la lista.
+  esMonitorDelGrupo(usuario, grupo) {
+    return usuario.rol === 'monitor' && grupo.monitorIds.includes(usuario.id);
   }
 };

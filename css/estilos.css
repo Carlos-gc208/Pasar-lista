@@ -85,14 +85,15 @@ main { padding: 1.5rem 1rem calc(3rem + env(safe-area-inset-bottom)); }
 .nombre { overflow-wrap: anywhere; min-width: 0; }
 .nombre strong { font-size: 1.1875rem; }
 .nombre span { color: var(--tinta-suave); }
-.marcar { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .75rem; }
+.marcar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .75rem; margin-top: .75rem; }
 .marca {
-  display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 60px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; min-height: 72px; padding: .4rem .2rem;
   border: 2px solid var(--linea); border-radius: var(--radio); background: var(--papel); color: var(--tinta);
-  font: inherit; font-weight: 700; cursor: pointer;
+  font: inherit; font-size: .9375rem; line-height: 1.15; font-weight: 700; cursor: pointer;
 }
 .marca.presente[aria-pressed="true"] { background: var(--presente); border-color: var(--presente); color: #fff; }
 .marca.falta[aria-pressed="true"] { background: var(--falta); border-color: var(--falta); color: #fff; }
+.marca.tarde[aria-pressed="true"] { background: var(--sol); border-color: #8a5a00; color: #3d2800; }
 .nino.guardado { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .75rem; }
 .nino.guardado .boton { grid-column: 1 / -1; min-height: 52px; }
 .etiqueta { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .7rem; border-radius: 99px; font-size: .9375rem; font-weight: 700; white-space: nowrap; }

@@ -139,8 +139,8 @@ const Pantallas = {
           ${esMonitor && l.esHoy ? 'Si llega un niño que faltaba, pulsa «Llega tarde». Para otro cambio, avisa a un coordinador.' : ''}</p>
         <ul class="ninos">${l.filas.map(f => `
           <li class="nino guardado ${f.estado || 'pendiente'}">${nombreNino(f)}${etiqueta(f)}
-            ${l.esHoy && f.estado === 'falta' ? `<button class="boton tarde" data-accion="llega-tarde" data-id="${esc(f.ninoId)}" data-nombre="${esc(f.nombre)}">${ICONOS.tarde}Llega tarde</button>` : ''}
-            ${l.puedeCorregir && f.estado !== 'tarde' ? `<button class="boton suave" data-accion="corregir" data-id="${esc(f.ninoId)}" data-nombre="${esc(f.nombre)}" data-estado="${f.estado || ''}">${f.estado ? 'Corregir' : 'Marcar'}</button>` : ''}
+            ${esMonitor && l.esHoy && f.estado === 'falta' ? `<button class="boton tarde" data-accion="llega-tarde" data-id="${esc(f.ninoId)}" data-nombre="${esc(f.nombre)}">${ICONOS.tarde}Llega tarde</button>` : ''}
+            ${l.puedeCorregir ? `<button class="boton suave" data-accion="corregir" data-id="${esc(f.ninoId)}" data-nombre="${esc(f.nombre)}" data-estado="${f.estado || ''}">${f.estado ? 'Corregir' : 'Marcar'}</button>` : ''}
           </li>`).join('')}</ul>`;
     }
     if (l.impedimento) return cabeza + vacio('No se puede pasar lista', textoImpedimento(l.impedimento, l.inicio, l.fin));
@@ -156,6 +156,7 @@ const Pantallas = {
           <div class="marcar" role="group" aria-label="${esc(f.nombre + ' ' + f.apellidos)}">
             <button class="marca presente" data-accion="marcar" data-estado="presente" aria-pressed="${l.borrador[f.ninoId] === 'presente'}">${ICONOS.presente}Presente</button>
             <button class="marca falta" data-accion="marcar" data-estado="falta" aria-pressed="${l.borrador[f.ninoId] === 'falta'}">${ICONOS.falta}Falta</button>
+            <button class="marca tarde" data-accion="marcar" data-estado="tarde" aria-pressed="${l.borrador[f.ninoId] === 'tarde'}">${ICONOS.tarde}Llega tarde</button>
           </div></li>`).join('')}</ul>
       <div class="barra-guardar"><p id="contador" aria-live="polite"></p>
         <button class="boton principal" id="guardar" data-accion="guardar-lista">Guardar</button></div>`;

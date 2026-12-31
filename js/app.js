@@ -224,16 +224,16 @@ const ACCIONES = {
   async 'guardar-lista'() {
     const { grupo, fecha } = $('#pasar').dataset;
     const valores = Object.values(marcas);
-    const faltas = valores.filter(v => v === 'falta').length;
-    const cierre = usuario.rol === 'monitor' ? ' Después de guardar no podrás cambiarla, solo marcar «Llega tarde».' : '';
-    if (await confirmar('¿Guardar la lista?', plural(valores.length - faltas, 'presente', 'presentes') + ' y ' + plural(faltas, 'falta', 'faltas') + '.' + cierre, 'Sí, guardar')) {
+    const cuantos = estado => valores.filter(v => v === estado).length;
+    const cierre = usuario.rol === 'monitor' ? ' Después de guardar no podrás cambiarla, solo marcar «Llega tarde» si aparece alguien que faltaba.' : '';
+    if (await confirmar('¿Guardar la lista?', plural(cuantos('presente'), 'presente', 'presentes') + ', ' + plural(cuantos('falta'), 'falta', 'faltas') + ' y ' + plural(cuantos('tarde'), 'llega tarde', 'llegan tarde') + '.' + cierre, 'Sí, guardar')) {
       await hacer(() => Datos.guardarLista(grupo, fecha, { ...marcas }), 'Lista guardada');
       scrollTo(0, 0);
     }
   },
   async 'llega-tarde'(d) {
     const [, grupo, fecha] = location.hash.slice(2).split('/');
-    if (await confirmar('¿' + d.nombre + ' ha llegado tarde?', 'Contará como que ha venido y se apuntará la hora. No se podrá deshacer.', 'Sí, ha llegado tarde', 'tarde')) {
+    if (await confirmar('¿' + d.nombre + ' ha llegado tarde?', 'Contará como que ha venido y se apuntará la hora. Si te equivocas, tendrá que corregirlo un coordinador.', 'Sí, ha llegado tarde', 'tarde')) {
       await hacer(() => Datos.marcarLlegaTarde(grupo, fecha, d.id), d.nombre + ': llegada tarde apuntada');
     }
   },
@@ -241,9 +241,10 @@ const ACCIONES = {
     const [, grupo, fecha] = location.hash.slice(2).split('/');
     const opciones = [
       { texto: 'Presente', valor: 'presente', clase: 'presente' },
-      { texto: 'Falta', valor: 'falta', clase: 'peligro' }
+      { texto: 'Falta', valor: 'falta', clase: 'peligro' },
+      { texto: 'Llegó tarde', valor: 'tarde', clase: 'tarde' }
     ].filter(o => o.valor !== d.estado);
-    const estado = await preguntar('Corregir a ' + d.nombre, d.estado ? 'Ahora consta como ' + d.estado + '. Cambiar a:' : 'Todavía no tiene marca. Poner:', opciones);
+    const estado = await preguntar('Corregir a ' + d.nombre, d.estado ? 'Ahora consta como ' + { presente: 'presente', falta: 'falta', tarde: 'llegada tarde' }[d.estado] + '. Cambiar a:' : 'Todavía no tiene marca. Poner:', opciones);
     if (estado) await hacer(() => Datos.corregirMarca(grupo, fecha, d.id, estado), 'Marca de ' + d.nombre + ' corregida');
   },
   async 'quitar-nino'(d) {
